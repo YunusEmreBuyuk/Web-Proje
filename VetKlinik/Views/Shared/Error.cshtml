@@ -1,0 +1,12 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<h2 class="text-danger">Bir hata oluştu</h2>
+<p>İsteğiniz işlenirken bir sorun çıktı, lütfen tekrar deneyin.</p>
+
+@if (Model.ShowRequestId)
+{
+    <p>Hata kodu: <code>@Model.RequestId</code></p>
+}

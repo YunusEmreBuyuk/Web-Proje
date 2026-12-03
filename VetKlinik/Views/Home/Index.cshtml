@@ -1,3 +1,4 @@
+@model List<Hizmet>
 @{
     ViewData["Title"] = "Ana Sayfa";
 }
@@ -5,32 +6,30 @@
 <div class="giris-alani p-5 mb-4 rounded text-white">
     <h1>VetKlinik'e Hoş Geldiniz</h1>
     <p class="fs-5">Evcil hayvanınız için kolayca randevu alın, aşı takvimini takip edin.</p>
+    <p>Kliniğimizde @ViewBag.VeterinerSayisi veteriner hekim görev yapmaktadır.</p>
     <a href="#" class="btn btn-light">Randevu Al</a>
 </div>
 
+<h3 class="mb-3">Hizmetlerimiz</h3>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Henüz hizmet eklenmemiş.</div>
+}
+
 <div class="row">
-    <div class="col-md-4 mb-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-clipboard-pulse"></i> Hizmetler</h5>
-                <p class="card-text">Muayene, aşı, kısırlaştırma, diş temizliği, tıraş ve bakım.</p>
+    @foreach (var hizmet in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-clipboard-pulse"></i> @hizmet.Ad</h5>
+                    <p class="card-text">
+                        Süre: @hizmet.SureDakika dk <br />
+                        Ücret: @hizmet.Ucret.ToString("N0") TL
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-person"></i> Veterinerler</h5>
-                <p class="card-text">Farklı uzmanlık alanlarında veteriner hekimlerimiz.</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-calendar-check"></i> Aşı Takibi</h5>
-                <p class="card-text">Hayvanınızın yapılan ve yaklaşan aşılarını görün.</p>
-            </div>
-        </div>
-    </div>
+    }
 </div>

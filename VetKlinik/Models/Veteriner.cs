@@ -28,8 +28,9 @@ namespace VetKlinik.Models
         public int KlinikId { get; set; }
         public Klinik? Klinik { get; set; }
 
-        // veterinerin giris yapacagi kullanici hesabi (3. gun identity ile baglanacak)
+        // veterinerin sisteme giris yaptigi hesap
         public string? KullaniciId { get; set; }
+        public Kullanici? Kullanici { get; set; }
 
         public List<Hizmet> Hizmetler { get; set; } = new List<Hizmet>();
         public List<CalismaSaati> CalismaSaatleri { get; set; } = new List<CalismaSaati>();

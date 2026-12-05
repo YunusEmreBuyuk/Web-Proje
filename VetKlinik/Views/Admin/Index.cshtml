@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<h2 class="mb-4">Admin Paneli</h2>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h6>Klinikler</h6>
+                <h2>@ViewBag.KlinikSayisi</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h6>Hizmetler</h6>
+                <h2>@ViewBag.HizmetSayisi</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h6>Veterinerler</h6>
+                <h2>@ViewBag.VeterinerSayisi</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-bg-secondary">
+            <div class="card-body">
+                <h6>Kullanıcılar</h6>
+                <h2>@ViewBag.UyeSayisi</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-bg-secondary">
+            <div class="card-body">
+                <h6>Evcil Hayvanlar</h6>
+                <h2>@ViewBag.HayvanSayisi</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h6>Onay Bekleyen Randevular</h6>
+                <h2>@ViewBag.BekleyenRandevu</h2>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,11 +1,107 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using VetKlinik.Models;
 
 namespace VetKlinik.Data
 {
-    // veritabani bossa test icin ornek klinik, hizmet ve veteriner ekliyor
+    // veritabani bossa test icin ornek klinik, hizmet, veteriner ve kullanicilari ekliyor
     public static class BaslangicVerileri
     {
-        public static void Ekle(VeritabaniContext db)
+        // odevde istenen admin hesabi
+        private const string AdminEmail = "b241210049@sakarya.edu.tr";
+        private const string AdminSifre = "sau";
+
+        // ornek veterinerlerin giris sifresi
+        private const string VeterinerSifre = "sau";
+
+        public static async Task EkleAsync(IServiceProvider servisler)
+        {
+            var db = servisler.GetRequiredService<VeritabaniContext>();
+            var kullaniciYonetici = servisler.GetRequiredService<UserManager<Kullanici>>();
+            var rolYonetici = servisler.GetRequiredService<RoleManager<IdentityRole>>();
+
+            KlinikVerileriniEkle(db);
+            await RolleriEkleAsync(rolYonetici);
+            await AdminEkleAsync(kullaniciYonetici);
+            await VeterinerHesaplariniEkleAsync(db, kullaniciYonetici);
+        }
+
+        private static async Task RolleriEkleAsync(RoleManager<IdentityRole> rolYonetici)
+        {
+            string[] roller = { Roller.Admin, Roller.Veteriner, Roller.Uye };
+
+            foreach (var rol in roller)
+            {
+                if (!await rolYonetici.RoleExistsAsync(rol))
+                {
+                    await rolYonetici.CreateAsync(new IdentityRole(rol));
+                }
+            }
+        }
+
+        private static async Task AdminEkleAsync(UserManager<Kullanici> kullaniciYonetici)
+        {
+            var admin = await kullaniciYonetici.FindByEmailAsync(AdminEmail);
+            if (admin != null)
+            {
+                return;
+            }
+
+            admin = new Kullanici
+            {
+                UserName = AdminEmail,
+                Email = AdminEmail,
+                AdSoyad = "Yunus Emre Büyük",
+                EmailConfirmed = true
+            };
+
+            var sonuc = await kullaniciYonetici.CreateAsync(admin, AdminSifre);
+            if (sonuc.Succeeded)
+            {
+                await kullaniciYonetici.AddToRoleAsync(admin, Roller.Admin);
+            }
+        }
+
+        // hesabi olmayan veterinerlere giris hesabi acip Veteriner rolu veriyoruz
+        private static async Task VeterinerHesaplariniEkleAsync(VeritabaniContext db, UserManager<Kullanici> kullaniciYonetici)
+        {
+            var hesapsizVeterinerler = await db.Veterinerler
+                .Where(v => v.KullaniciId == null && v.Email != null)
+                .ToListAsync();
+
+            foreach (var vet in hesapsizVeterinerler)
+            {
+                var hesap = await kullaniciYonetici.FindByEmailAsync(vet.Email!);
+
+                if (hesap == null)
+                {
+                    hesap = new Kullanici
+                    {
+                        UserName = vet.Email,
+                        Email = vet.Email,
+                        AdSoyad = vet.AdSoyad,
+                        EmailConfirmed = true
+                    };
+
+                    var sonuc = await kullaniciYonetici.CreateAsync(hesap, VeterinerSifre);
+                    if (!sonuc.Succeeded)
+                    {
+                        continue;
+                    }
+                }
+
+                if (!await kullaniciYonetici.IsInRoleAsync(hesap, Roller.Veteriner))
+                {
+                    await kullaniciYonetici.AddToRoleAsync(hesap, Roller.Veteriner);
+                }
+
+                vet.KullaniciId = hesap.Id;
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        private static void KlinikVerileriniEkle(VeritabaniContext db)
         {
             if (db.Klinikler.Any())
             {
@@ -31,9 +127,9 @@ namespace VetKlinik.Data
 
             var vet1 = new Veteriner
             {
-                AdSoyad = "Ayşe Yılmaz",
+                AdSoyad = "Yunus Buyuk",
                 UzmanlikAlani = "Küçük hayvan, Dermatoloji",
-                Email = "ayse.yilmaz@vetklinik.com",
+                Email = "yunus.buyuk@vetklinik.com",
                 Klinik = klinik
             };
             vet1.Hizmetler.Add(muayene);
@@ -42,9 +138,9 @@ namespace VetKlinik.Data
 
             var vet2 = new Veteriner
             {
-                AdSoyad = "Mehmet Kaya",
+                AdSoyad = "Mehmet Okyay",
                 UzmanlikAlani = "Cerrahi, Küçük hayvan",
-                Email = "mehmet.kaya@vetklinik.com",
+                Email = "mehmet.okyay@vetklinik.com",
                 Klinik = klinik
             };
             vet2.Hizmetler.Add(muayene);
@@ -53,9 +149,9 @@ namespace VetKlinik.Data
 
             var vet3 = new Veteriner
             {
-                AdSoyad = "Zeynep Demir",
+                AdSoyad = "Ensar Yesil",
                 UzmanlikAlani = "Egzotik hayvan",
-                Email = "zeynep.demir@vetklinik.com",
+                Email = "ensar.yesil@vetklinik.com",
                 Klinik = klinik
             };
             vet3.Hizmetler.Add(muayene);

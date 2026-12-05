@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Models;
 
 namespace VetKlinik.Data
 {
-    public class VeritabaniContext : DbContext
+    // IdentityDbContext kullanici, rol vb. tablolarini da kendisi ekliyor
+    public class VeritabaniContext : IdentityDbContext<Kullanici>
     {
         public VeritabaniContext(DbContextOptions<VeritabaniContext> options) : base(options)
         {
@@ -19,6 +21,7 @@ namespace VetKlinik.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // identity tablolari icin bu satir sart
             base.OnModelCreating(modelBuilder);
 
             // veteriner - hizmet coka cok iliski, ara tablonun adini biz verdik
@@ -26,6 +29,20 @@ namespace VetKlinik.Data
                 .HasMany(v => v.Hizmetler)
                 .WithMany(h => h.Veterinerler)
                 .UsingEntity(t => t.ToTable("VeterinerHizmetleri"));
+
+            // veterinerin hesabi silinirse veteriner kaydi kalsin, sadece baglanti kopsun
+            modelBuilder.Entity<Veteriner>()
+                .HasOne(v => v.Kullanici)
+                .WithMany()
+                .HasForeignKey(v => v.KullaniciId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // uye silinirse hayvanlari da silinsin
+            modelBuilder.Entity<EvcilHayvan>()
+                .HasOne(e => e.Sahip)
+                .WithMany(k => k.EvcilHayvanlar)
+                .HasForeignKey(e => e.SahipId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             // randevusu olan hizmet / veteriner silinmesin, once randevular halledilmeli
             modelBuilder.Entity<Randevu>()

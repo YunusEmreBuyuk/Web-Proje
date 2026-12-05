@@ -32,8 +32,9 @@ namespace VetKlinik.Models
         [Display(Name = "Fotoğraf")]
         public string? FotografYolu { get; set; }
 
-        // hayvanin sahibi olan uyenin id'si (identity kullanici id'si)
+        // hayvanin sahibi olan uye
         public string SahipId { get; set; } = "";
+        public Kullanici? Sahip { get; set; }
 
         public List<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
         public List<Randevu> Randevular { get; set; } = new List<Randevu>();

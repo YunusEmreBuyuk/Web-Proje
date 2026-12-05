@@ -1,10 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "cesiOVEnRj0=",
+  "dgSpecHash": "I+KHUYq9JrE=",
   "success": true,
   "projectFilePath": "/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/VetKlinik.csproj",
   "expectedPackageFiles": [
     "/Users/yunusemrebuyuk/.nuget/packages/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg.sha512",
+    "/Users/yunusemrebuyuk/.nuget/packages/microsoft.aspnetcore.identity.entityframeworkcore/10.0.0/microsoft.aspnetcore.identity.entityframeworkcore.10.0.0.nupkg.sha512",
     "/Users/yunusemrebuyuk/.nuget/packages/microsoft.build/17.7.2/microsoft.build.17.7.2.nupkg.sha512",
     "/Users/yunusemrebuyuk/.nuget/packages/microsoft.build.framework/17.14.28/microsoft.build.framework.17.14.28.nupkg.sha512",
     "/Users/yunusemrebuyuk/.nuget/packages/microsoft.build.tasks.core/17.14.28/microsoft.build.tasks.core.17.14.28.nupkg.sha512",
@@ -51,7 +52,7 @@
     {
       "code": "NU1903",
       "level": "Warning",
-      "message": "Package 'SQLitePCLRaw.lib.e_sqlite3' 2.1.11 has a known high severity vulnerability, https://github.com/advisories/GHSA-2m69-gcr7-jv3q",
+      "message": "'SQLitePCLRaw.lib.e_sqlite3' 2.1.11 paketinde önem derecesi yüksek olan bilinen bir https://github.com/advisories/GHSA-2m69-gcr7-jv3q güvenlik açığı var",
       "projectPath": "/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/VetKlinik.csproj",
       "warningLevel": 1,
       "filePath": "/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/VetKlinik.csproj",
@@ -63,7 +64,7 @@
     {
       "code": "NU1902",
       "level": "Warning",
-      "message": "Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-2fmv-rv2c-59x7",
+      "message": "'System.Security.Cryptography.Pkcs' 9.0.0 paketinde önem derecesi orta olan bilinen bir https://github.com/advisories/GHSA-2fmv-rv2c-59x7 güvenlik açığı var",
       "projectPath": "/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/VetKlinik.csproj",
       "warningLevel": 1,
       "filePath": "/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/VetKlinik.csproj",
@@ -75,7 +76,7 @@
     {
       "code": "NU1903",
       "level": "Warning",
-      "message": "Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-846f-f764-76mx",
+      "message": "'System.Security.Cryptography.Pkcs' 9.0.0 paketinde önem derecesi yüksek olan bilinen bir https://github.com/advisories/GHSA-846f-f764-76mx güvenlik açığı var",
       "projectPath": "/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/VetKlinik.csproj",
       "warningLevel": 1,
       "filePath": "/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/VetKlinik.csproj",

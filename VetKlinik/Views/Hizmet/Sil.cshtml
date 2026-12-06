@@ -1,0 +1,26 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Sil";
+    int randevuSayisi = ViewBag.RandevuSayisi;
+}
+
+<h2>Hizmet Sil</h2>
+
+@if (randevuSayisi > 0)
+{
+    <div class="alert alert-warning">
+        Bu hizmete ait <strong>@randevuSayisi randevu</strong> olduğu için silinemez.
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+}
+else
+{
+    <div class="alert alert-danger">
+        <strong>@Model.Ad</strong> (@Model.Klinik?.Ad) hizmetini silmek istediğinize emin misiniz?
+    </div>
+
+    <form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+        <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+    </form>
+}

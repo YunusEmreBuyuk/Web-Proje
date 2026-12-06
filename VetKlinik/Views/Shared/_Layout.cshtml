@@ -22,7 +22,15 @@
 
                     @if (User.IsInRole(Roller.Admin))
                     {
-                        <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Paneli</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Yönetim</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Admin Paneli</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Index">Klinikler</a></li>
+                                <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
+                            </ul>
+                        </li>
                     }
                 </ul>
 
@@ -53,6 +61,14 @@
         {
             <div class="alert alert-success alert-dismissible fade show">
                 @TempData["Mesaj"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["Hata"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         }

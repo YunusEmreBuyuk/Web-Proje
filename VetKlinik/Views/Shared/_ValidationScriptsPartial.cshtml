@@ -1,2 +1,14 @@
 <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/jquery.validate.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // jquery validation sayilarda sadece nokta kabul ediyor,
+    // turkcede ondalik ayraci virgul oldugu icin (750,50) virgulu de kabul etsin
+    $.validator.methods.number = function (value, element) {
+        return this.optional(element) || /^-?\d+([.,]\d+)?$/.test(value);
+    };
+
+    $.validator.methods.range = function (value, element, param) {
+        var sayi = parseFloat(value.replace(",", "."));
+        return this.optional(element) || (sayi >= param[0] && sayi <= param[1]);
+    };
+</script>

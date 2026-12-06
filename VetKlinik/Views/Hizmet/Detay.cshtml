@@ -1,0 +1,38 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Detayı";
+}
+
+<h2>@Model.Ad</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Klinik</dt>
+    <dd class="col-sm-9">@Model.Klinik?.Ad</dd>
+
+    <dt class="col-sm-3">Açıklama</dt>
+    <dd class="col-sm-9">@Model.Aciklama</dd>
+
+    <dt class="col-sm-3">Süre</dt>
+    <dd class="col-sm-9">@Model.SureDakika dakika</dd>
+
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("N2") TL</dd>
+</dl>
+
+<h5>Bu hizmeti veren veterinerler</h5>
+@if (Model.Veterinerler.Count == 0)
+{
+    <p class="text-muted">Bu hizmeti veren veteriner yok.</p>
+}
+else
+{
+    <ul class="list-group mb-3">
+        @foreach (var vet in Model.Veterinerler.OrderBy(v => v.AdSoyad))
+        {
+            <li class="list-group-item">@vet.AdSoyad <small class="text-muted">(@vet.UzmanlikAlani)</small></li>
+        }
+    </ul>
+}
+
+<a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>

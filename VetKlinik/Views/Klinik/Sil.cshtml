@@ -1,0 +1,26 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+
+<h2>Klinik Sil</h2>
+
+@if (Model.Hizmetler.Count > 0 || Model.Veterinerler.Count > 0)
+{
+    <div class="alert alert-warning">
+        Bu kliniğe bağlı <strong>@Model.Hizmetler.Count hizmet</strong> ve
+        <strong>@Model.Veterinerler.Count veteriner</strong> var. Silmek için önce bunları kaldırmalısınız.
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+}
+else
+{
+    <div class="alert alert-danger">
+        <strong>@Model.Ad</strong> kliniğini silmek istediğinize emin misiniz?
+    </div>
+
+    <form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+        <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+    </form>
+}

@@ -1,0 +1,58 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Veteriner Detayı";
+}
+
+<h2>@Model.AdSoyad</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Uzmanlık Alanları</dt>
+    <dd class="col-sm-9">@Model.UzmanlikAlani</dd>
+
+    <dt class="col-sm-3">Klinik</dt>
+    <dd class="col-sm-9">@Model.Klinik?.Ad</dd>
+
+    <dt class="col-sm-3">E-posta</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+    <dt class="col-sm-3">Telefon</dt>
+    <dd class="col-sm-9">@Model.Telefon</dd>
+</dl>
+
+<div class="row">
+    <div class="col-md-6">
+        <h5>Verdiği Hizmetler</h5>
+        <ul class="list-group mb-3">
+            @foreach (var hizmet in Model.Hizmetler.OrderBy(h => h.Ad))
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>@hizmet.Ad</span>
+                    <span>@hizmet.SureDakika dk</span>
+                </li>
+            }
+        </ul>
+    </div>
+    <div class="col-md-6">
+        <h5>Çalışma Saatleri</h5>
+        @if (Model.CalismaSaatleri.Count == 0)
+        {
+            <p class="text-muted">Çalışma saati girilmemiş.</p>
+        }
+        else
+        {
+            <ul class="list-group mb-3">
+                @foreach (var saat in Model.CalismaSaatleri.OrderBy(c => Gunler.Sira(c.Gun)).ThenBy(c => c.BaslangicSaati))
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@Gunler.TurkceAd(saat.Gun)</span>
+                        <span>@saat.BaslangicSaati.ToString(@"hh\:mm") - @saat.BitisSaati.ToString(@"hh\:mm")</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+<a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="CalismaSaatleri" asp-route-id="@Model.Id" class="btn btn-success">Çalışma Saatleri</a>
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>

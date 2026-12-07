@@ -1,0 +1,63 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Veterinerler</h2>
+    <a asp-action="Ekle" class="btn btn-success"><i class="bi bi-plus-lg"></i> Yeni Veteriner</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="arama" value="@ViewBag.Arama" class="form-control" placeholder="İsim veya uzmanlık alanı ara..." />
+    </div>
+    <div class="col-md-3">
+        <select name="hizmetId" class="form-select" asp-items="ViewBag.Hizmetler">
+            <option value="">Tüm hizmetler</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Filtrele</button>
+        <a asp-action="Index" class="btn btn-link">Temizle</a>
+    </div>
+</form>
+
+<table class="table table-bordered table-hover bg-white">
+    <thead class="table-light">
+        <tr>
+            <th>Ad Soyad</th>
+            <th>Uzmanlık Alanları</th>
+            <th>Klinik</th>
+            <th>Hizmetler</th>
+            <th style="width: 300px"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var vet in Model)
+        {
+            <tr>
+                <td>@vet.AdSoyad</td>
+                <td>@vet.UzmanlikAlani</td>
+                <td>@vet.Klinik?.Ad</td>
+                <td>
+                    @foreach (var hizmet in vet.Hizmetler.OrderBy(h => h.Ad))
+                    {
+                        <span class="badge text-bg-light border">@hizmet.Ad</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Detay" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    <a asp-action="CalismaSaatleri" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-success">Saatler</a>
+                    <a asp-action="Duzenle" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Sil" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Veteriner bulunamadı.</div>
+}

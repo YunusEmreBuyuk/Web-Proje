@@ -1,0 +1,21 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Hayvan Sil";
+}
+
+<h2>Evcil Hayvan Sil</h2>
+
+<div class="alert alert-danger">
+    <strong>@Model.Ad</strong> silinecek.
+    @if (Model.AsiKayitlari.Count > 0 || Model.Randevular.Count > 0)
+    {
+        <br />
+        <span>Bu hayvana ait @Model.AsiKayitlari.Count aşı kaydı ve @Model.Randevular.Count randevu da silinecektir.</span>
+    }
+    <br />Emin misiniz?
+</div>
+
+<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+</form>

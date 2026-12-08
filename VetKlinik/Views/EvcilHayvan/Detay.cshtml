@@ -1,0 +1,128 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var yeniAsi = (AsiKaydi)ViewBag.YeniAsi;
+    var bugun = DateTime.Today;
+}
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        @if (!string.IsNullOrEmpty(Model.FotografYolu))
+        {
+            <img src="@Model.FotografYolu" alt="@Model.Ad" class="img-fluid rounded" />
+        }
+        else
+        {
+            <div class="hayvan-foto bos-foto rounded"><i class="bi bi-image"></i></div>
+        }
+    </div>
+    <div class="col-md-9">
+        <h2>@Model.Ad</h2>
+        <dl class="row">
+            <dt class="col-sm-3">Tür / Irk</dt>
+            <dd class="col-sm-9">@Model.Tur @(string.IsNullOrEmpty(Model.Irk) ? "" : "- " + Model.Irk)</dd>
+
+            <dt class="col-sm-3">Doğum Tarihi</dt>
+            <dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy") (@Model.YasMetni)</dd>
+
+            <dt class="col-sm-3">Kilo</dt>
+            <dd class="col-sm-9">@Model.Kilo kg</dd>
+
+            @if (User.IsInRole(Roller.Admin))
+            {
+                <dt class="col-sm-3">Sahibi</dt>
+                <dd class="col-sm-9">@Model.Sahip?.AdSoyad (@Model.Sahip?.Email)</dd>
+            }
+        </dl>
+        <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">Düzenle</a>
+        <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+        <a asp-action="Index" class="btn btn-sm btn-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<h4>Aşı Kayıtları</h4>
+
+<div class="row">
+    <div class="col-md-8">
+        <table class="table table-bordered bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th>Aşı</th>
+                    <th>Yapıldığı Tarih</th>
+                    <th>Sonraki Doz</th>
+                    <th style="width: 150px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var asi in Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+                {
+                    <tr>
+                        <td>@asi.AsiAdi</td>
+                        <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @if (asi.SonrakiDozTarihi == null)
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                            else
+                            {
+                                var sonraki = asi.SonrakiDozTarihi.Value;
+                                <span>@sonraki.ToString("dd.MM.yyyy")</span>
+
+                                // gecmis dozu kirmizi, 30 gun icindekini sari goster
+                                if (sonraki < bugun)
+                                {
+                                    <span class="badge text-bg-danger">Gecikti</span>
+                                }
+                                else if (sonraki <= bugun.AddDays(30))
+                                {
+                                    <span class="badge text-bg-warning">Yaklaşıyor</span>
+                                }
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="AsiDuzenle" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="AsiSil" asp-route-id="@asi.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu aşı kaydı silinsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (Model.AsiKayitlari.Count == 0)
+        {
+            <div class="alert alert-info">Henüz aşı kaydı yok.</div>
+        }
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Aşı Ekle</h5>
+                <form asp-action="AsiEkle" method="post">
+                    <input type="hidden" name="EvcilHayvanId" value="@Model.Id" />
+
+                    <div class="mb-2">
+                        <label class="form-label">Aşı Adı</label>
+                        <input type="text" name="AsiAdi" class="form-control" maxlength="100" required placeholder="Örnek: Kuduz" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Yapıldığı Tarih</label>
+                        <input type="date" name="YapildigiTarih" value="@yeniAsi.YapildigiTarih.ToString("yyyy-MM-dd")"
+                               max="@bugun.ToString("yyyy-MM-dd")" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sonraki Doz Tarihi</label>
+                        <input type="date" name="SonrakiDozTarihi" class="form-control" />
+                        <div class="form-text">Tek dozluk aşılarda boş bırakın.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

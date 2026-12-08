@@ -19,3 +19,18 @@ body {
     background-color: #146c43;
     color: white;
 }
+
+/* evcil hayvan fotograflari */
+.hayvan-foto {
+    height: 180px;
+    object-fit: cover;
+}
+
+.bos-foto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e9ecef;
+    color: #adb5bd;
+    font-size: 3rem;
+}

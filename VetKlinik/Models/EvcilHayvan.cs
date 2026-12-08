@@ -38,5 +38,24 @@ namespace VetKlinik.Models
 
         public List<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
         public List<Randevu> Randevular { get; set; } = new List<Randevu>();
+
+        // ekranda "2 yaş 3 ay" gibi gostermek icin, veritabaninda tutulmuyor (set'i yok)
+        public string YasMetni
+        {
+            get
+            {
+                var bugun = DateTime.Today;
+                int aylar = (bugun.Year - DogumTarihi.Year) * 12 + bugun.Month - DogumTarihi.Month;
+                if (bugun.Day < DogumTarihi.Day)
+                {
+                    aylar--;
+                }
+
+                if (aylar < 1) return "1 aydan küçük";
+                if (aylar < 12) return aylar + " aylık";
+                if (aylar % 12 == 0) return (aylar / 12) + " yaş";
+                return (aylar / 12) + " yaş " + (aylar % 12) + " ay";
+            }
+        }
     }
 }

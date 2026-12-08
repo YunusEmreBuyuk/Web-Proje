@@ -20,6 +20,11 @@
                     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a></li>
 
+                    @if (User.IsInRole(Roller.Uye))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a></li>
+                    }
+
                     @if (User.IsInRole(Roller.Admin))
                     {
                         <li class="nav-item dropdown">
@@ -30,6 +35,7 @@
                                 <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Index">Klinikler</a></li>
                                 <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                                 <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                                <li><a class="dropdown-item" asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlar</a></li>
                             </ul>
                         </li>
                     }

@@ -35,6 +35,34 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/EvcilHayvan/AsiDuzenle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRXZjaWxIYXl2YW4vQXNpRHV6ZW5sZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/EvcilHayvan/Detay.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRXZjaWxIYXl2YW4vRGV0YXkuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/EvcilHayvan/Duzenle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRXZjaWxIYXl2YW4vRHV6ZW5sZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/EvcilHayvan/Ekle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRXZjaWxIYXl2YW4vRWtsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/EvcilHayvan/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRXZjaWxIYXl2YW4vSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/EvcilHayvan/Sil.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRXZjaWxIYXl2YW4vU2lsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/EvcilHayvan/_Form.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRXZjaWxIYXl2YW4vX0Zvcm0uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/Hesap/ErisimEngellendi.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSGVzYXAvRXJpc2ltRW5nZWxsZW5kaS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 

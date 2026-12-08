@@ -29,7 +29,6 @@
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/VetKlinik.pdb
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/VetKlinik.genruntimeconfig.cache
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/ref/VetKlinik.dll
-/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/compressed/m84ti9a1zp-{0}-ivszmv0ia0-ivszmv0ia0.gz
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/compressed/yi0x8v3ozd-{0}-macuaoed67-macuaoed67.gz
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/bin/Debug/net10.0/BuildHost-net472/Microsoft.Build.Locator.dll
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/bin/Debug/net10.0/BuildHost-net472/Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.exe
@@ -206,3 +205,4 @@
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/VetKlinik.csproj.AssemblyReference.cache
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/VetKlinik.csproj.Up2Date
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/bin/Debug/net10.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/compressed/m84ti9a1zp-{0}-zashteauve-zashteauve.gz

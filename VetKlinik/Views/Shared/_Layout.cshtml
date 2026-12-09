@@ -23,6 +23,7 @@
                     @if (User.IsInRole(Roller.Uye))
                     {
                         <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a></li>
                     }
 
                     @if (User.IsInRole(Roller.Admin))

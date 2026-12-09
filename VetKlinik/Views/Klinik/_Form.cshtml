@@ -26,12 +26,12 @@
 <div class="row">
     <div class="col-md-6 mb-3">
         <label asp-for="AcilisSaati" class="form-label"></label>
-        <input asp-for="AcilisSaati" class="form-control" />
+        <input asp-for="AcilisSaati" type="time" value="@Model.AcilisSaati.ToString(@"hh\:mm")" class="form-control" />
         <span asp-validation-for="AcilisSaati" class="text-danger"></span>
     </div>
     <div class="col-md-6 mb-3">
         <label asp-for="KapanisSaati" class="form-label"></label>
-        <input asp-for="KapanisSaati" class="form-control" />
+        <input asp-for="KapanisSaati" type="time" value="@Model.KapanisSaati.ToString(@"hh\:mm")" class="form-control" />
         <span asp-validation-for="KapanisSaati" class="text-danger"></span>
     </div>
 </div>

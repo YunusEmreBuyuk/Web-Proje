@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,9 @@ builder.Services.AddControllersWithViews();
 // veritabani baglantisi (sqlite)
 builder.Services.AddDbContext<VeritabaniContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("VeritabaniBaglantisi")));
+
+// randevu is kurallari (MVC, API ve MCP ayni servisi kullanacak)
+builder.Services.AddScoped<RandevuServisi>();
 
 // identity (uyelik ve roller)
 builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>

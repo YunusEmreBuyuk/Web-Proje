@@ -1,0 +1,137 @@
+@using VetKlinik.Services
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var hayvan = Model.EvcilHayvan!;
+    var gecmis = (List<Randevu>)ViewBag.GecmisMuayeneler;
+    var bugun = DateTime.Today;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevu Detayı</h2>
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Randevu</h5>
+                <dl class="row mb-2">
+                    <dt class="col-5">Tarih</dt>
+                    <dd class="col-7">@Model.Tarih.ToString("dd.MM.yyyy")</dd>
+
+                    <dt class="col-5">Saat</dt>
+                    <dd class="col-7">@Model.Tarih.ToString("HH:mm") - @Model.BitisTarihi.ToString("HH:mm") (@Model.SureDakika dk)</dd>
+
+                    <dt class="col-5">Hizmet</dt>
+                    <dd class="col-7">@Model.Hizmet?.Ad</dd>
+
+                    <dt class="col-5">Ücret</dt>
+                    <dd class="col-7">@Model.Ucret.ToString("N2") TL</dd>
+
+                    <dt class="col-5">Veteriner</dt>
+                    <dd class="col-7">@Model.Veteriner?.AdSoyad</dd>
+
+                    <dt class="col-5">Durum</dt>
+                    <dd class="col-7"><span class="badge text-bg-@RandevuServisi.DurumRengi(Model.Durum)">@RandevuServisi.DurumMetni(Model.Durum)</span></dd>
+
+                    <dt class="col-5">Talep Tarihi</dt>
+                    <dd class="col-7">@Model.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+
+                @if (!string.IsNullOrEmpty(Model.MuayeneNotu))
+                {
+                    <div class="alert alert-light border">
+                        <strong>Muayene notu:</strong><br />@Model.MuayeneNotu
+                    </div>
+                }
+
+                @{ ViewData["Donus"] = "detay"; }
+                <partial name="_IslemButonlari" model="Model" view-data="ViewData" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Hasta: @hayvan.Ad</h5>
+                <dl class="row mb-0">
+                    <dt class="col-5">Tür / Irk</dt>
+                    <dd class="col-7">@hayvan.Tur @(string.IsNullOrEmpty(hayvan.Irk) ? "" : "- " + hayvan.Irk)</dd>
+
+                    <dt class="col-5">Yaş</dt>
+                    <dd class="col-7">@hayvan.YasMetni</dd>
+
+                    <dt class="col-5">Kilo</dt>
+                    <dd class="col-7">@hayvan.Kilo kg</dd>
+
+                    <dt class="col-5">Sahibi</dt>
+                    <dd class="col-7">@hayvan.Sahip?.AdSoyad</dd>
+
+                    <dt class="col-5">Telefon</dt>
+                    <dd class="col-7">@hayvan.Sahip?.PhoneNumber</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <h5>Aşı Geçmişi</h5>
+        @if (hayvan.AsiKayitlari.Count == 0)
+        {
+            <p class="text-muted">Aşı kaydı yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm table-bordered bg-white">
+                <thead class="table-light">
+                    <tr><th>Aşı</th><th>Yapıldı</th><th>Sonraki Doz</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var asi in hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+                    {
+                        <tr>
+                            <td>@asi.AsiAdi</td>
+                            <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                @if (asi.SonrakiDozTarihi != null)
+                                {
+                                    <span class="@(asi.SonrakiDozTarihi < bugun ? "text-danger fw-bold" : "")">
+                                        @asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <h5>Geçmiş Muayeneler</h5>
+        @if (gecmis.Count == 0)
+        {
+            <p class="text-muted">Daha önce tamamlanmış muayene yok.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var g in gecmis)
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>@g.Hizmet?.Ad</strong>
+                            <small class="text-muted">@g.Tarih.ToString("dd.MM.yyyy") - @g.Veteriner?.AdSoyad</small>
+                        </div>
+                        <div class="small">@g.MuayeneNotu</div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>

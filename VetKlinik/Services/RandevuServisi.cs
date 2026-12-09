@@ -237,6 +237,98 @@ namespace VetKlinik.Services
             return RandevuSonucu.Tamam("Randevu iptal edildi.", randevu);
         }
 
+        // ---------------- VETERINER / ADMIN ISLEMLERI ----------------
+
+        // admin butun randevulari, veteriner sadece kendisine alinan randevulari gorebilir
+        public IQueryable<Randevu> YonetilebilirRandevular(string kullaniciId, bool admin)
+        {
+            var sorgu = _db.Randevular.AsQueryable();
+
+            if (!admin)
+            {
+                sorgu = sorgu.Where(r => r.Veteriner!.KullaniciId == kullaniciId);
+            }
+
+            return sorgu;
+        }
+
+        // onay: sadece "Bekliyor" durumundaki gelecek randevular onaylanabilir
+        public async Task<RandevuSonucu> Onayla(int randevuId, string kullaniciId, bool admin)
+        {
+            var randevu = await YonetilebilirRandevular(kullaniciId, admin)
+                .FirstOrDefaultAsync(r => r.Id == randevuId);
+
+            if (randevu == null)
+            {
+                return RandevuSonucu.Hata("Randevu bulunamadı.");
+            }
+            if (randevu.Durum != RandevuDurumu.Bekliyor)
+            {
+                return RandevuSonucu.Hata("Sadece 'Bekliyor' durumundaki randevular onaylanabilir. Bu randevu: " + DurumMetni(randevu.Durum));
+            }
+            if (randevu.Tarih <= DateTime.Now)
+            {
+                return RandevuSonucu.Hata("Saati geçmiş bir randevu onaylanamaz.");
+            }
+
+            randevu.Durum = RandevuDurumu.Onaylandi;
+            await _db.SaveChangesAsync();
+
+            return RandevuSonucu.Tamam("Randevu onaylandı.", randevu);
+        }
+
+        public async Task<RandevuSonucu> Reddet(int randevuId, string kullaniciId, bool admin)
+        {
+            var randevu = await YonetilebilirRandevular(kullaniciId, admin)
+                .FirstOrDefaultAsync(r => r.Id == randevuId);
+
+            if (randevu == null)
+            {
+                return RandevuSonucu.Hata("Randevu bulunamadı.");
+            }
+            if (randevu.Durum != RandevuDurumu.Bekliyor)
+            {
+                return RandevuSonucu.Hata("Sadece 'Bekliyor' durumundaki randevular reddedilebilir. Bu randevu: " + DurumMetni(randevu.Durum));
+            }
+
+            // reddedilen randevu saati bosaltir (AktifMi false doner)
+            randevu.Durum = RandevuDurumu.Reddedildi;
+            await _db.SaveChangesAsync();
+
+            return RandevuSonucu.Tamam("Randevu reddedildi.", randevu);
+        }
+
+        // randevuyu tamamla ve muayene notunu kaydet (tamamlanmis randevunun notu da guncellenebilir)
+        public async Task<RandevuSonucu> Tamamla(int randevuId, string kullaniciId, bool admin, string muayeneNotu)
+        {
+            var randevu = await YonetilebilirRandevular(kullaniciId, admin)
+                .FirstOrDefaultAsync(r => r.Id == randevuId);
+
+            if (randevu == null)
+            {
+                return RandevuSonucu.Hata("Randevu bulunamadı.");
+            }
+            if (string.IsNullOrWhiteSpace(muayeneNotu))
+            {
+                return RandevuSonucu.Hata("Muayene notu boş bırakılamaz.");
+            }
+            if (randevu.Durum != RandevuDurumu.Onaylandi && randevu.Durum != RandevuDurumu.Tamamlandi)
+            {
+                return RandevuSonucu.Hata("Sadece onaylanmış randevular tamamlanabilir. Bu randevu: " + DurumMetni(randevu.Durum));
+            }
+            // randevu gunu gelmeden muayene yapilmis olamaz
+            if (randevu.Tarih.Date > DateTime.Today)
+            {
+                return RandevuSonucu.Hata("Randevu günü gelmeden muayene notu girilemez (" + randevu.Tarih.ToString("dd.MM.yyyy") + ").");
+            }
+
+            randevu.Durum = RandevuDurumu.Tamamlandi;
+            randevu.MuayeneNotu = muayeneNotu.Trim();
+            await _db.SaveChangesAsync();
+
+            return RandevuSonucu.Tamam("Muayene notu kaydedildi, randevu tamamlandı.", randevu);
+        }
+
         // ---------------- YARDIMCI ----------------
 
         // verilen veterinerlerin o gunku aktif randevulari

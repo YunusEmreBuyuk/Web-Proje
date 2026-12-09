@@ -1,0 +1,117 @@
+@using VetKlinik.Services
+@model List<Randevu>
+@{
+    bool admin = User.IsInRole(Roller.Admin);
+    ViewData["Title"] = admin ? "Randevu Yönetimi" : "Randevu Paneli";
+    RandevuDurumu? seciliDurum = ViewBag.SeciliDurum;
+    var durumlar = Enum.GetValues<RandevuDurumu>();
+}
+
+<h2 class="mb-3">@ViewData["Title"]</h2>
+
+<div class="row mb-3">
+    <div class="col-md-4 mb-2">
+        <a asp-action="Index" asp-route-durum="Bekliyor" class="text-decoration-none">
+            <div class="card text-bg-warning">
+                <div class="card-body py-2">
+                    <small>Onay Bekleyen</small>
+                    <h3 class="mb-0">@ViewBag.BekleyenSayisi</h3>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 mb-2">
+        <a asp-action="Index" asp-route-tarih="@DateTime.Today.ToString("yyyy-MM-dd")" asp-route-durum="Onaylandi" class="text-decoration-none">
+            <div class="card text-bg-success">
+                <div class="card-body py-2">
+                    <small>Bugünkü Onaylı Randevular</small>
+                    <h3 class="mb-0">@ViewBag.BugunkuSayisi</h3>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 mb-2">
+        <a asp-action="Index" asp-route-durum="Tamamlandi" class="text-decoration-none">
+            <div class="card text-bg-primary">
+                <div class="card-body py-2">
+                    <small>Tamamlanan</small>
+                    <h3 class="mb-0">@ViewBag.TamamlananSayisi</h3>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="durum" class="form-select">
+            <option value="">Tüm durumlar</option>
+            @foreach (var d in durumlar)
+            {
+                <option value="@d" selected="@(seciliDurum == d)">@RandevuServisi.DurumMetni(d)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <input type="date" name="tarih" value="@ViewBag.SeciliTarih" class="form-control" />
+    </div>
+    @if (admin)
+    {
+        <div class="col-md-3">
+            <select name="veterinerId" class="form-select" asp-items="ViewBag.Veterinerler">
+                <option value="">Tüm veterinerler</option>
+            </select>
+        </div>
+    }
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Filtrele</button>
+        <a asp-action="Index" class="btn btn-link">Temizle</a>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Randevu bulunamadı.</div>
+}
+else
+{
+    <table class="table table-bordered table-hover bg-white align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tarih / Saat</th>
+                <th>Hayvan</th>
+                <th>Sahibi</th>
+                <th>Hizmet</th>
+                @if (admin)
+                {
+                    <th>Veteriner</th>
+                }
+                <th>Durum</th>
+                <th style="width: 260px"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>
+                        @r.Tarih.ToString("dd.MM.yyyy")<br />
+                        <small class="text-muted">@r.Tarih.ToString("HH:mm") - @r.BitisTarihi.ToString("HH:mm")</small>
+                    </td>
+                    <td>@r.EvcilHayvan?.Ad <small class="text-muted">(@r.EvcilHayvan?.Tur)</small></td>
+                    <td>@r.EvcilHayvan?.Sahip?.AdSoyad</td>
+                    <td>@r.Hizmet?.Ad</td>
+                    @if (admin)
+                    {
+                        <td>@r.Veteriner?.AdSoyad</td>
+                    }
+                    <td><span class="badge text-bg-@RandevuServisi.DurumRengi(r.Durum)">@RandevuServisi.DurumMetni(r.Durum)</span></td>
+                    <td>
+                        <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        <partial name="_IslemButonlari" model="r" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

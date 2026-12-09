@@ -1,0 +1,34 @@
+@model MuayeneNotuViewModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var randevu = (Randevu)ViewBag.Randevu;
+}
+
+<h2>Muayene Notu</h2>
+<p class="text-muted">
+    @randevu.EvcilHayvan?.Ad - @randevu.Hizmet?.Ad -
+    @randevu.Tarih.ToString("dd.MM.yyyy HH:mm")
+</p>
+
+<div class="row">
+    <div class="col-md-7">
+        <form asp-action="Tamamla" asp-route-id="@Model.RandevuId" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="RandevuId" />
+
+            <div class="mb-3">
+                <label asp-for="MuayeneNotu" class="form-label"></label>
+                <textarea asp-for="MuayeneNotu" class="form-control" rows="6"
+                          placeholder="Bulgular, yapılan işlemler, önerilen tedavi..."></textarea>
+                <span asp-validation-for="MuayeneNotu" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet ve Tamamla</button>
+            <a asp-action="Detay" asp-route-id="@Model.RandevuId" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

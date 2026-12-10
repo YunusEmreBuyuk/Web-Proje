@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
@@ -6,7 +7,12 @@ using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(options =>
+    {
+        // API'de enum'lar sayi yerine yazi olarak donsun: "Durum": "Bekliyor"
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
 // veritabani baglantisi (sqlite)
 builder.Services.AddDbContext<VeritabaniContext>(options =>
@@ -14,6 +20,7 @@ builder.Services.AddDbContext<VeritabaniContext>(options =>
 
 // randevu is kurallari (MVC, API ve MCP ayni servisi kullanacak)
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<AsiServisi>();
 
 // identity (uyelik ve roller)
 builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
@@ -36,6 +43,30 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+
+    // API isteklerinde giris sayfasina yonlendirmek yerine dogru durum kodunu don
+    // (giris yok -> 401, yetki yok -> 403)
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 var app = builder.Build();
@@ -61,6 +92,9 @@ app.UseRouting();
 // once kimlik dogrulama (kim?), sonra yetkilendirme (ne yapabilir?)
 app.UseAuthentication();
 app.UseAuthorization();
+
+// api controller'lari ([Route("api/...")] ile tanimlananlar)
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "default",

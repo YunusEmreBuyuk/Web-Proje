@@ -43,7 +43,7 @@
                     }
                     @if (yaklasanAsi != null)
                     {
-                        <span class="badge text-bg-warning">Sıradaki aşı: @yaklasanAsi.AsiAdi - @yaklasanAsi.SonrakiDozTarihi!.Value.ToString("dd.MM.yyyy")</span>
+                        <span class="badge text-bg-warning">Sıradaki aşı: @yaklasanAsi.AsiAdi - @(yaklasanAsi.SonrakiDozTarihi?.ToString("dd.MM.yyyy"))</span>
                     }
                 </div>
                 <div class="card-footer bg-white">

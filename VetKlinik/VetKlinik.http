@@ -1,0 +1,51 @@
+### VetKlinik REST API test istekleri
+### VS Code'da "REST Client" eklentisiyle her istegin ustundeki "Send Request" yazisina tiklayarak gonderilir.
+### Giris gerektiren istekler icin once tarayicida giris yapip istegi tarayicidan acmak daha kolay.
+
+@adres = http://localhost:5080
+
+### 1) Tum veterinerler (200)
+GET {{adres}}/api/veterinerler
+
+### 2) Uzmanlik alanina gore filtre (LINQ Where + Contains)
+GET {{adres}}/api/veterinerler?uzmanlik=Cerrahi
+
+### 3) Belirli bir hizmeti veren veterinerler
+GET {{adres}}/api/veterinerler?hizmetId=2
+
+### 4) Tek veteriner (200)
+GET {{adres}}/api/veterinerler/1
+
+### 5) Olmayan veteriner (404)
+GET {{adres}}/api/veterinerler/999
+
+### 6) Belirli tarihte, secilen hizmet icin uygun hekimler ve bos saatleri (200)
+### tarihi ileri bir hafta ici gunle degistirin
+GET {{adres}}/api/veterinerler/uygun?hizmetId=1&tarih=2026-12-15
+
+### 7) Parametre eksik (400)
+GET {{adres}}/api/veterinerler/uygun?hizmetId=1
+
+### 8) Hizmetler (60 dakikadan kisa olanlar)
+GET {{adres}}/api/hizmetler?enFazlaSure=60
+
+### 9) Giris yapmadan hizmet eklemeye calismak (401)
+POST {{adres}}/api/hizmetler
+Content-Type: application/json
+
+{
+  "ad": "Test Hizmeti",
+  "sureDakika": 20,
+  "ucret": 300,
+  "klinikId": 1
+}
+
+### 10) Giris yapmadan hayvan listesi (401)
+GET {{adres}}/api/hayvanlar
+
+### --- asagidakiler giris yaptiktan sonra tarayicidan denenebilir ---
+### uye:  {{adres}}/api/hayvanlar
+### uye:  {{adres}}/api/hayvanlar/1/asilar
+### uye:  {{adres}}/api/randevular
+### admin: {{adres}}/api/raporlar/hizmet-ciro
+### admin: {{adres}}/api/raporlar/hizmet-ciro?baslangic=2026-12-01&bitis=2026-12-31

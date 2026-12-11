@@ -52,7 +52,10 @@
                     @if (User.Identity != null && User.Identity.IsAuthenticated)
                     {
                         <li class="nav-item">
-                            <span class="navbar-text me-3"><i class="bi bi-person-circle"></i> @User.Identity.Name</span>
+                            <span class="navbar-text me-2"><i class="bi bi-person-circle"></i> @User.Identity.Name</span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link me-2" asp-controller="Hesap" asp-action="McpAnahtari" title="Yapay zekâ asistanı bağlantısı"><i class="bi bi-key"></i> MCP</a>
                         </li>
                         <li class="nav-item">
                             <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">

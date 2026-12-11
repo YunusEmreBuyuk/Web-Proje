@@ -206,3 +206,7 @@
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/VetKlinik.csproj.Up2Date
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/bin/Debug/net10.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
 /Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/obj/Debug/net10.0/compressed/m84ti9a1zp-{0}-zashteauve-zashteauve.gz
+/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/bin/Debug/net10.0/Microsoft.Extensions.AI.Abstractions.dll
+/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/bin/Debug/net10.0/ModelContextProtocol.dll
+/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/bin/Debug/net10.0/ModelContextProtocol.AspNetCore.dll
+/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/bin/Debug/net10.0/ModelContextProtocol.Core.dll

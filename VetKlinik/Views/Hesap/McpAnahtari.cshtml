@@ -1,0 +1,115 @@
+@{
+    ViewData["Title"] = "MCP Anahtarım";
+    bool anahtarVar = ViewBag.AnahtarVar;
+    DateTime? anahtarTarihi = ViewBag.AnahtarTarihi;
+    string mcpAdresi = ViewBag.McpAdresi;
+    string? yeniAnahtar = TempData["YeniAnahtar"] as string;
+    string ornekAnahtar = yeniAnahtar ?? "vk_ANAHTARINIZ";
+}
+
+<h2>MCP Anahtarım</h2>
+<p class="text-muted">
+    Bu anahtarla bir yapay zekâ asistanını (VS Code, MCP Inspector vb.) VetKlinik'e bağlayabilirsiniz.
+    Asistan sizin adınıza boş saatleri sorgulayabilir, hayvanlarınızın aşı takvimine bakabilir ve randevu talebi oluşturabilir.
+    Sadece <strong>sizin</strong> verilerinize erişebilir.
+</p>
+
+@if (yeniAnahtar != null)
+{
+    <div class="alert alert-warning">
+        <strong>Yeni anahtarınız:</strong>
+        <div class="input-group my-2">
+            <input type="text" id="anahtar" class="form-control font-monospace" value="@yeniAnahtar" readonly />
+            <button type="button" class="btn btn-outline-secondary" id="kopyala">Kopyala</button>
+        </div>
+        Bu anahtar <strong>sadece şimdi</strong> gösteriliyor, bir yere kaydedin. Kaybederseniz yeni bir anahtar oluşturmanız gerekir.
+        Anahtarı kimseyle paylaşmayın ve GitHub'a yüklemeyin.
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        @if (anahtarVar)
+        {
+            <p class="mb-2">
+                <i class="bi bi-key"></i> Aktif bir anahtarınız var
+                (oluşturulma: @anahtarTarihi?.ToString("dd.MM.yyyy HH:mm")).
+            </p>
+        }
+        else
+        {
+            <p class="mb-2">Henüz bir MCP anahtarınız yok.</p>
+        }
+
+        <form asp-action="McpAnahtariOlustur" method="post" class="d-inline">
+            <button type="submit" class="btn btn-success">
+                @(anahtarVar ? "Yeni Anahtar Oluştur (eskisi geçersiz olur)" : "Anahtar Oluştur")
+            </button>
+        </form>
+
+        @if (anahtarVar)
+        {
+            <form asp-action="McpAnahtariSil" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger">Anahtarı Sil</button>
+            </form>
+        }
+    </div>
+</div>
+
+<h4>Bağlantı Bilgileri</h4>
+<dl class="row">
+    <dt class="col-sm-3">Adres</dt>
+    <dd class="col-sm-9"><code>@mcpAdresi</code></dd>
+
+    <dt class="col-sm-3">Bağlantı türü</dt>
+    <dd class="col-sm-9">Streamable HTTP</dd>
+
+    <dt class="col-sm-3">Başlık (header)</dt>
+    <dd class="col-sm-9"><code>Authorization: Bearer @ornekAnahtar</code></dd>
+</dl>
+
+<h5>VS Code (.vscode/mcp.json)</h5>
+<pre class="bg-white border rounded p-3"><code>{
+  "servers": {
+    "vetklinik": {
+      "type": "http",
+      "url": "@mcpAdresi",
+      "headers": {
+        "Authorization": "Bearer @ornekAnahtar"
+      }
+    }
+  }
+}</code></pre>
+
+<h5>MCP Inspector</h5>
+<ol>
+    <li>Terminalde <code>npx @@modelcontextprotocol/inspector</code> komutunu çalıştırın.</li>
+    <li>Transport Type: <strong>Streamable HTTP</strong>, URL: <code>@mcpAdresi</code></li>
+    <li>Authentication / Headers kısmına <code>Authorization</code> = <code>Bearer @ornekAnahtar</code> yazıp bağlanın.</li>
+    <li><strong>Tools</strong> sekmesinde araçları listeleyip deneyin.</li>
+</ol>
+
+<h5>Araçlar</h5>
+<table class="table table-bordered bg-white">
+    <thead class="table-light">
+        <tr><th>Araç</th><th>Ne yapar</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>uygun_saatler(hizmetId, tarih)</code></td><td>O gün boş olan hekim ve saatleri listeler</td></tr>
+        <tr><td><code>asi_takvimi(hayvanAdi)</code></td><td>Hayvanın geçmiş, yaklaşan ve geciken aşılarını döner</td></tr>
+        <tr><td><code>randevu_olustur(...)</code></td><td>"Bekliyor" durumunda randevu oluşturur, çakışma varsa nedenini açıklar</td></tr>
+        <tr><td><code>hizmetler()</code></td><td>Hizmetleri id'leriyle listeler</td></tr>
+        <tr><td><code>hayvanlarim()</code></td><td>Kayıtlı hayvanlarınızı id'leriyle listeler</td></tr>
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $("#kopyala").click(function () {
+            var kutu = document.getElementById("anahtar");
+            kutu.select();
+            navigator.clipboard.writeText(kutu.value);
+            $(this).text("Kopyalandı");
+        });
+    </script>
+}

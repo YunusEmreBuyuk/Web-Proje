@@ -116,5 +116,67 @@ namespace VetKlinik.Controllers
         {
             return View();
         }
+
+        // ---------------- MCP ANAHTARI ----------------
+
+        // GET: /Hesap/McpAnahtari
+        [Authorize]
+        public async Task<IActionResult> McpAnahtari()
+        {
+            var kullanici = await _kullaniciYonetici.GetUserAsync(User);
+            if (kullanici == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.AnahtarVar = kullanici.McpAnahtarHash != null;
+            ViewBag.AnahtarTarihi = kullanici.McpAnahtarTarihi;
+            ViewBag.McpAdresi = Request.Scheme + "://" + Request.Host + "/mcp";
+            return View();
+        }
+
+        // POST: /Hesap/McpAnahtariOlustur
+        // yeni anahtar uretir, eskisi gecersiz olur
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> McpAnahtariOlustur()
+        {
+            var kullanici = await _kullaniciYonetici.GetUserAsync(User);
+            if (kullanici == null)
+            {
+                return NotFound();
+            }
+
+            string anahtar = Mcp.McpAnahtari.Olustur();
+
+            // veritabanina sadece ozeti yaziliyor, anahtarin kendisi sadece bir kez ekranda gosteriliyor
+            kullanici.McpAnahtarHash = Mcp.McpAnahtari.Ozetle(anahtar);
+            kullanici.McpAnahtarTarihi = DateTime.Now;
+            await _kullaniciYonetici.UpdateAsync(kullanici);
+
+            TempData["YeniAnahtar"] = anahtar;
+            return RedirectToAction(nameof(McpAnahtari));
+        }
+
+        // POST: /Hesap/McpAnahtariSil
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> McpAnahtariSil()
+        {
+            var kullanici = await _kullaniciYonetici.GetUserAsync(User);
+            if (kullanici == null)
+            {
+                return NotFound();
+            }
+
+            kullanici.McpAnahtarHash = null;
+            kullanici.McpAnahtarTarihi = null;
+            await _kullaniciYonetici.UpdateAsync(kullanici);
+
+            TempData["Mesaj"] = "MCP anahtarı silindi. Bu anahtarı kullanan istemciler artık bağlanamaz.";
+            return RedirectToAction(nameof(McpAnahtari));
+        }
     }
 }

@@ -149,45 +149,11 @@ namespace VetKlinik.Services
                 return RandevuSonucu.Hata(vet.AdSoyad + " '" + hizmet.Ad + "' hizmetini vermiyor.");
             }
 
-            DateTime gun = tarih.Date;
-            DateTime bitis = tarih.AddMinutes(hizmet.SureDakika);
-
-            // 4) veterinerin calisma saatleri icinde mi (hizmetin tamami sigmali)
-            var oGunkuSaatler = vet.CalismaSaatleri.Where(c => c.Gun == tarih.DayOfWeek).ToList();
-            if (oGunkuSaatler.Count == 0)
+            // 4, 5, 6) calisma saati, veteriner cakismasi, hayvan cakismasi
+            string? zamanHatasi = await ZamanKontrolu(vet, hizmet, hayvan.Id, hayvan.Ad, tarih, null);
+            if (zamanHatasi != null)
             {
-                return RandevuSonucu.Hata(vet.AdSoyad + " " + Gunler.TurkceAd(tarih.DayOfWeek) + " günleri çalışmıyor.");
-            }
-
-            bool mesaiIcinde = oGunkuSaatler.Any(c => gun + c.BaslangicSaati <= tarih && bitis <= gun + c.BitisSaati);
-            if (!mesaiIcinde)
-            {
-                string saatler = string.Join(", ", oGunkuSaatler.OrderBy(c => c.BaslangicSaati)
-                    .Select(c => c.BaslangicSaati.ToString(@"hh\:mm") + "-" + c.BitisSaati.ToString(@"hh\:mm")));
-
-                return RandevuSonucu.Hata(vet.AdSoyad + " o gün " + saatler + " saatleri arasında çalışıyor. " +
-                    hizmet.Ad + " " + hizmet.SureDakika + " dakika sürdüğü için " + tarih.ToString("HH:mm") +
-                    " - " + bitis.ToString("HH:mm") + " aralığı çalışma saatine sığmıyor.");
-            }
-
-            // 5) veterinerin o saatte baska randevusu var mi
-            var vetRandevulari = await GununRandevulari(new List<int> { vet.Id }, gun);
-            var cakisan = vetRandevulari.FirstOrDefault(r => Cakisiyor(tarih, bitis, r.Tarih, r.BitisTarihi));
-            if (cakisan != null)
-            {
-                return RandevuSonucu.Hata(vet.AdSoyad + " " + cakisan.Tarih.ToString("HH:mm") + " - " +
-                    cakisan.BitisTarihi.ToString("HH:mm") + " arasında başka bir randevuda. " +
-                    "Seçtiğiniz " + tarih.ToString("HH:mm") + " - " + bitis.ToString("HH:mm") + " aralığı bununla çakışıyor.");
-            }
-
-            // 6) ayni hayvanin o saatte baska randevusu var mi
-            var hayvaninRandevulari = await _db.Randevular
-                .Where(r => r.EvcilHayvanId == hayvan.Id && r.Tarih >= gun && r.Tarih < gun.AddDays(1))
-                .ToListAsync();
-
-            if (hayvaninRandevulari.Any(r => AktifMi(r.Durum) && Cakisiyor(tarih, bitis, r.Tarih, r.BitisTarihi)))
-            {
-                return RandevuSonucu.Hata(hayvan.Ad + " için bu saatlerde zaten bir randevu var.");
+                return RandevuSonucu.Hata(zamanHatasi);
             }
 
             // her sey tamam, randevu "Bekliyor" olarak olusuyor
@@ -329,7 +295,140 @@ namespace VetKlinik.Services
             return RandevuSonucu.Tamam("Muayene notu kaydedildi, randevu tamamlandı.", randevu);
         }
 
+        // ---------------- ADMIN: RANDEVU DUZENLE / SIL ----------------
+
+        // admin randevunun veterinerini, tarihini ve saatini degistirebilir.
+        // yeni zaman, randevu olusturmadaki kurallarin aynisindan geciyor (randevunun kendisi haric)
+        public async Task<RandevuSonucu> RandevuGuncelle(int randevuId, int veterinerId, DateTime tarih)
+        {
+            tarih = new DateTime(tarih.Year, tarih.Month, tarih.Day, tarih.Hour, tarih.Minute, 0);
+
+            var randevu = await _db.Randevular
+                .Include(r => r.EvcilHayvan)
+                .Include(r => r.Hizmet)
+                .FirstOrDefaultAsync(r => r.Id == randevuId);
+
+            if (randevu == null)
+            {
+                return RandevuSonucu.Hata("Randevu bulunamadı.");
+            }
+            if (!AktifMi(randevu.Durum))
+            {
+                return RandevuSonucu.Hata("Sadece 'Bekliyor' veya 'Onaylandı' durumundaki randevular düzenlenebilir. Bu randevu: " + DurumMetni(randevu.Durum));
+            }
+            if (tarih <= DateTime.Now)
+            {
+                return RandevuSonucu.Hata("Randevu geçmiş bir tarih veya saate taşınamaz.");
+            }
+            if (tarih.Date > DateTime.Today.AddDays(MaksimumGun))
+            {
+                return RandevuSonucu.Hata("En fazla " + MaksimumGun + " gün sonrasına randevu verilebilir.");
+            }
+
+            var vet = await _db.Veterinerler
+                .Include(v => v.Hizmetler)
+                .Include(v => v.CalismaSaatleri)
+                .FirstOrDefaultAsync(v => v.Id == veterinerId);
+            if (vet == null)
+            {
+                return RandevuSonucu.Hata("Veteriner bulunamadı.");
+            }
+            if (!vet.Hizmetler.Any(h => h.Id == randevu.HizmetId))
+            {
+                return RandevuSonucu.Hata(vet.AdSoyad + " '" + randevu.Hizmet!.Ad + "' hizmetini vermiyor.");
+            }
+
+            // sure olarak randevuda kayitli sureyi kullaniyoruz (hizmetin suresi sonradan degismis olabilir)
+            var hizmet = new Hizmet { Ad = randevu.Hizmet!.Ad, SureDakika = randevu.SureDakika };
+
+            string? hata = await ZamanKontrolu(vet, hizmet, randevu.EvcilHayvanId, randevu.EvcilHayvan!.Ad, tarih, randevu.Id);
+            if (hata != null)
+            {
+                return RandevuSonucu.Hata(hata);
+            }
+
+            // veteriner ya da saat degisti: onayli randevu tekrar onaya duser
+            bool degisti = randevu.VeterinerId != vet.Id || randevu.Tarih != tarih;
+            randevu.VeterinerId = vet.Id;
+            randevu.Tarih = tarih;
+            if (degisti && randevu.Durum == RandevuDurumu.Onaylandi)
+            {
+                randevu.Durum = RandevuDurumu.Bekliyor;
+            }
+
+            await _db.SaveChangesAsync();
+
+            string mesaj = "Randevu güncellendi.";
+            if (degisti && randevu.Durum == RandevuDurumu.Bekliyor)
+            {
+                mesaj += " Saat veya veteriner değiştiği için randevu tekrar onay bekliyor.";
+            }
+            return RandevuSonucu.Tamam(mesaj, randevu);
+        }
+
+        public async Task<RandevuSonucu> RandevuSil(int randevuId)
+        {
+            var randevu = await _db.Randevular.FindAsync(randevuId);
+            if (randevu == null)
+            {
+                return RandevuSonucu.Hata("Randevu bulunamadı.");
+            }
+
+            _db.Randevular.Remove(randevu);
+            await _db.SaveChangesAsync();
+
+            return RandevuSonucu.Tamam("Randevu silindi.");
+        }
+
         // ---------------- YARDIMCI ----------------
+
+        // randevu olustururken ve duzenlerken ortak zaman kontrolleri.
+        // haricRandevuId: duzenlemede randevunun kendisiyle cakisma sayilmasin diye
+        private async Task<string?> ZamanKontrolu(Veteriner vet, Hizmet hizmet, int hayvanId, string hayvanAdi, DateTime tarih, int? haricRandevuId)
+        {
+            DateTime gun = tarih.Date;
+            DateTime bitis = tarih.AddMinutes(hizmet.SureDakika);
+
+            // veterinerin calisma saatleri icinde mi (hizmetin tamami sigmali)
+            var oGunkuSaatler = vet.CalismaSaatleri.Where(c => c.Gun == tarih.DayOfWeek).ToList();
+            if (oGunkuSaatler.Count == 0)
+            {
+                return vet.AdSoyad + " " + Gunler.TurkceAd(tarih.DayOfWeek) + " günleri çalışmıyor.";
+            }
+
+            bool mesaiIcinde = oGunkuSaatler.Any(c => gun + c.BaslangicSaati <= tarih && bitis <= gun + c.BitisSaati);
+            if (!mesaiIcinde)
+            {
+                string saatler = string.Join(", ", oGunkuSaatler.OrderBy(c => c.BaslangicSaati)
+                    .Select(c => c.BaslangicSaati.ToString(@"hh\:mm") + "-" + c.BitisSaati.ToString(@"hh\:mm")));
+
+                return vet.AdSoyad + " o gün " + saatler + " saatleri arasında çalışıyor. " +
+                    hizmet.Ad + " " + hizmet.SureDakika + " dakika sürdüğü için " + tarih.ToString("HH:mm") +
+                    " - " + bitis.ToString("HH:mm") + " aralığı çalışma saatine sığmıyor.";
+            }
+
+            // veterinerin o saatte baska randevusu var mi
+            var vetRandevulari = await GununRandevulari(new List<int> { vet.Id }, gun);
+            var cakisan = vetRandevulari.FirstOrDefault(r => r.Id != haricRandevuId && Cakisiyor(tarih, bitis, r.Tarih, r.BitisTarihi));
+            if (cakisan != null)
+            {
+                return vet.AdSoyad + " " + cakisan.Tarih.ToString("HH:mm") + " - " +
+                    cakisan.BitisTarihi.ToString("HH:mm") + " arasında başka bir randevuda. " +
+                    "Seçtiğiniz " + tarih.ToString("HH:mm") + " - " + bitis.ToString("HH:mm") + " aralığı bununla çakışıyor.";
+            }
+
+            // ayni hayvanin o saatte baska randevusu var mi
+            var hayvaninRandevulari = await _db.Randevular
+                .Where(r => r.EvcilHayvanId == hayvanId && r.Tarih >= gun && r.Tarih < gun.AddDays(1))
+                .ToListAsync();
+
+            if (hayvaninRandevulari.Any(r => r.Id != haricRandevuId && AktifMi(r.Durum) && Cakisiyor(tarih, bitis, r.Tarih, r.BitisTarihi)))
+            {
+                return hayvanAdi + " için bu saatlerde zaten bir randevu var.";
+            }
+
+            return null;
+        }
 
         // verilen veterinerlerin o gunku aktif randevulari
         // (BitisTarihi veritabaninda olmadigi icin cakisma kontrolunu bellekte yapiyoruz)

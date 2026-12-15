@@ -40,7 +40,7 @@ else
                     <td>@r.Veteriner?.AdSoyad</td>
                     <td>@r.Ucret.ToString("N2") TL</td>
                     <td>
-                        <span class="badge text-bg-@RandevuServisi.DurumRengi(r.Durum)">@RandevuServisi.DurumMetni(r.Durum)</span>
+                        <span class="damga damga-@RandevuServisi.DurumRengi(r.Durum)">@RandevuServisi.DurumMetni(r.Durum)</span>
                     </td>
                     <td>
                         @if (RandevuServisi.AktifMi(r.Durum) && r.Tarih > DateTime.Now)

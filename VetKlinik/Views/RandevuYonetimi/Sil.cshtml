@@ -1,0 +1,26 @@
+@using VetKlinik.Services
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Sil";
+}
+
+<h2>Randevu Sil</h2>
+
+<div class="alert alert-danger">
+    Bu randevu kalıcı olarak silinecek:
+    <ul class="mb-0 mt-2">
+        <li>@Model.Tarih.ToString("dd.MM.yyyy HH:mm") - @Model.BitisTarihi.ToString("HH:mm")</li>
+        <li>@Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Sahip?.AdSoyad)</li>
+        <li>@Model.Hizmet?.Ad, @Model.Veteriner?.AdSoyad</li>
+        <li>Durum: @RandevuServisi.DurumMetni(Model.Durum)</li>
+    </ul>
+    @if (!string.IsNullOrEmpty(Model.MuayeneNotu))
+    {
+        <p class="mt-2 mb-0">Bu randevunun muayene notu da silinecek.</p>
+    }
+</div>
+
+<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+</form>

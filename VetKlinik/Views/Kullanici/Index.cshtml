@@ -1,0 +1,55 @@
+@model List<VetKlinik.Controllers.KullaniciController.KullaniciSatiri>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    string? seciliRol = ViewBag.SeciliRol;
+    string? benimId = ViewBag.BenimId;
+}
+
+<h2 class="mb-3">Kullanıcılar</h2>
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-sm @(seciliRol == null ? "btn-primary" : "btn-outline-primary")">Tümü</a>
+    <a asp-action="Index" asp-route-rol="@Roller.Admin" class="btn btn-sm @(seciliRol == Roller.Admin ? "btn-primary" : "btn-outline-primary")">Admin</a>
+    <a asp-action="Index" asp-route-rol="@Roller.Veteriner" class="btn btn-sm @(seciliRol == Roller.Veteriner ? "btn-primary" : "btn-outline-primary")">Veteriner</a>
+    <a asp-action="Index" asp-route-rol="@Roller.Uye" class="btn btn-sm @(seciliRol == Roller.Uye ? "btn-primary" : "btn-outline-primary")">Üye</a>
+</div>
+
+<table class="table table-bordered table-hover bg-white align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Ad Soyad</th>
+            <th>E-posta</th>
+            <th>Telefon</th>
+            <th>Rol</th>
+            <th>Hayvan</th>
+            <th style="width: 90px"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var k in Model)
+        {
+            <tr>
+                <td>@k.AdSoyad</td>
+                <td>@k.Email</td>
+                <td>@k.Telefon</td>
+                <td>@(string.Join(", ", k.Roller))</td>
+                <td>@k.HayvanSayisi</td>
+                <td>
+                    @if (k.Id == benimId)
+                    {
+                        <span class="text-muted small">siz</span>
+                    }
+                    else
+                    {
+                        <a asp-action="Sil" asp-route-id="@k.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Bu rolde kullanıcı yok.</div>
+}

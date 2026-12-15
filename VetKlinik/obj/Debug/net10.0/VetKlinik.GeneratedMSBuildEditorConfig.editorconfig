@@ -135,6 +135,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvS2xpbmlrL19Gb3JtLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/Kullanici/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvS3VsbGFuaWNpL0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/Kullanici/Sil.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvS3VsbGFuaWNpL1NpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/Randevu/Al.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmFuZGV2dS9BbC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -147,8 +155,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmFuZGV2dVlvbmV0aW1pL0RldGF5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/RandevuYonetimi/Duzenle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmFuZGV2dVlvbmV0aW1pL0R1emVubGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/RandevuYonetimi/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmFuZGV2dVlvbmV0aW1pL0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/RandevuYonetimi/Sil.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmFuZGV2dVlvbmV0aW1pL1NpbC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [/Users/yunusemrebuyuk/Desktop/web proje/VetKlinik/Views/RandevuYonetimi/Tamamla.cshtml]

@@ -1,0 +1,57 @@
+@using VetKlinik.Services
+@model RandevuDuzenleViewModel
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+    var randevu = (Randevu)ViewBag.Randevu;
+}
+
+<h2>Randevu Düzenle</h2>
+<p class="text-muted">
+    @randevu.EvcilHayvan?.Ad (@randevu.EvcilHayvan?.Sahip?.AdSoyad) -
+    @randevu.Hizmet?.Ad, @randevu.SureDakika dk -
+    şu an: @randevu.Tarih.ToString("dd.MM.yyyy HH:mm"), @randevu.Veteriner?.AdSoyad
+    <span class="damga damga-@RandevuServisi.DurumRengi(randevu.Durum) ms-2">@RandevuServisi.DurumMetni(randevu.Durum)</span>
+</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Duzenle" asp-route-id="@Model.RandevuId" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="RandevuId" />
+
+            <div class="mb-3">
+                <label asp-for="VeterinerId" class="form-label"></label>
+                <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select">
+                    <option value="0">-- Veteriner seçin --</option>
+                </select>
+                <div class="form-text">Sadece bu hizmeti verebilen veterinerler listelenir.</div>
+                <span asp-validation-for="VeterinerId" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-7 mb-3">
+                    <label asp-for="Tarih" class="form-label"></label>
+                    <input asp-for="Tarih" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Tarih" class="text-danger"></span>
+                </div>
+                <div class="col-5 mb-3">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <input asp-for="Saat" type="time" step="900" value="@Model.Saat.ToString(@"hh\:mm")" class="form-control" />
+                    <span asp-validation-for="Saat" class="text-danger"></span>
+                </div>
+            </div>
+
+            <p class="form-text">
+                Yeni saat, randevu alırken kullanılan kontrollerden geçer (çalışma saati, hizmet süresi, çakışma).
+                Onaylı bir randevunun saati veya veterineri değişirse randevu tekrar onay bekler.
+            </p>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Detay" asp-route-id="@Model.RandevuId" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

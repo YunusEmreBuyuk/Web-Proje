@@ -39,10 +39,14 @@ namespace VetKlinik.Controllers
                 .Include(r => r.Hizmet)
                 .Include(r => r.Veteriner)
                 .Where(r => r.EvcilHayvan!.SahipId == id)
-                .OrderByDescending(r => r.Tarih)
                 .ToListAsync();
 
-            return View(randevular);
+            // once yaklasan randevular (en yakini en ustte), sonra gecmis randevular (en yenisi ustte)
+            DateTime simdi = DateTime.Now;
+            var gelecek = randevular.Where(r => r.Tarih >= simdi).OrderBy(r => r.Tarih);
+            var gecmis = randevular.Where(r => r.Tarih < simdi).OrderByDescending(r => r.Tarih);
+
+            return View(gelecek.Concat(gecmis).ToList());
         }
 
         // GET: /Randevu/Al

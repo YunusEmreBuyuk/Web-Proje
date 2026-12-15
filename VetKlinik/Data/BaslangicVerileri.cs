@@ -127,9 +127,9 @@ namespace VetKlinik.Data
 
             var vet1 = new Veteriner
             {
-                AdSoyad = "Yunus Buyuk",
+                AdSoyad = "Mehmet Okyay",
                 UzmanlikAlani = "Küçük hayvan, Dermatoloji",
-                Email = "yunus.buyuk@vetklinik.com",
+                Email = "mehmet.okyay@vetklinik.com",
                 Klinik = klinik
             };
             vet1.Hizmetler.Add(muayene);
@@ -138,9 +138,9 @@ namespace VetKlinik.Data
 
             var vet2 = new Veteriner
             {
-                AdSoyad = "Mehmet Okyay",
+                AdSoyad = "Burakcan Özdağ",
                 UzmanlikAlani = "Cerrahi, Küçük hayvan",
-                Email = "mehmet.okyay@vetklinik.com",
+                Email = "burakcan.ozdag@vetklinik.com",
                 Klinik = klinik
             };
             vet2.Hizmetler.Add(muayene);
@@ -149,7 +149,7 @@ namespace VetKlinik.Data
 
             var vet3 = new Veteriner
             {
-                AdSoyad = "Ensar Yesil",
+                AdSoyad = "Ensar Yeşil",
                 UzmanlikAlani = "Egzotik hayvan",
                 Email = "ensar.yesil@vetklinik.com",
                 Klinik = klinik
@@ -168,7 +168,7 @@ namespace VetKlinik.Data
                 vet2.CalismaSaatleri.Add(new CalismaSaati { Gun = gun, BaslangicSaati = new TimeSpan(10, 0, 0), BitisSaati = new TimeSpan(18, 0, 0) });
             }
 
-            // zeynep hanim sadece sali ve persembe
+            // ensar bey sadece sali ve persembe
             vet3.CalismaSaatleri.Add(new CalismaSaati { Gun = DayOfWeek.Tuesday, BaslangicSaati = new TimeSpan(9, 0, 0), BitisSaati = new TimeSpan(13, 0, 0) });
             vet3.CalismaSaatleri.Add(new CalismaSaati { Gun = DayOfWeek.Thursday, BaslangicSaati = new TimeSpan(9, 0, 0), BitisSaati = new TimeSpan(13, 0, 0) });
 

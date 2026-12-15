@@ -24,3 +24,15 @@ else if (Model.Durum == RandevuDurumu.Tamamlandi)
 {
     <a asp-controller="RandevuYonetimi" asp-action="Tamamla" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Notu Düzenle</a>
 }
+
+@* randevuyu baska saate tasima ve silme sadece admin icin *@
+@if (User.IsInRole(Roller.Admin))
+{
+    if (Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi)
+    {
+        <a asp-controller="RandevuYonetimi" asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary"
+           title="Randevuyu düzenle" aria-label="Randevuyu düzenle"><i class="bi bi-pencil"></i></a>
+    }
+    <a asp-controller="RandevuYonetimi" asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger"
+       title="Randevuyu sil" aria-label="Randevuyu sil"><i class="bi bi-trash"></i></a>
+}

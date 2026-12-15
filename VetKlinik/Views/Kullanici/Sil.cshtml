@@ -1,0 +1,23 @@
+@model Kullanici
+@{
+    ViewData["Title"] = "Kullanıcı Sil";
+    var roller = (IList<string>)ViewBag.Roller;
+    int hayvanSayisi = ViewBag.HayvanSayisi;
+}
+
+<h2>Kullanıcı Sil</h2>
+
+<div class="alert alert-danger">
+    <strong>@Model.AdSoyad</strong> (@Model.Email) hesabı kalıcı olarak silinecek.
+    <br />Rol: @(string.Join(", ", roller))
+    @if (hayvanSayisi > 0)
+    {
+        <br />
+        <span>Bu kullanıcının @hayvanSayisi evcil hayvanı, bunların aşı kayıtları ve randevuları da silinecek.</span>
+    }
+</div>
+
+<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

@@ -1,35 +1,85 @@
 @model List<Hizmet>
 @{
     ViewData["Title"] = "Ana Sayfa";
+    bool girisYapti = User.Identity != null && User.Identity.IsAuthenticated;
+    bool uye = User.IsInRole(Roller.Uye);
 }
 
-<div class="giris-alani p-5 mb-4 rounded text-white">
-    <h1>VetKlinik'e Hoş Geldiniz</h1>
-    <p class="fs-5">Evcil hayvanınız için kolayca randevu alın, aşı takvimini takip edin.</p>
-    <p>Kliniğimizde @ViewBag.VeterinerSayisi veteriner hekim görev yapmaktadır.</p>
-    <a asp-controller="Randevu" asp-action="Al" class="btn btn-light">Randevu Al</a>
-</div>
+<section class="giris-alani">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h1>Pamuk'un bir sonraki aşısı ne zaman?</h1>
+            <p class="lead mt-3">
+                Evcil hayvanınızın aşı karnesini burada tutun, hekimlerimizin boş saatlerini görün
+                ve randevunuzu birkaç tıklamayla alın.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                @* randevu alma ve hayvanlarim sayfalari sadece uyelere ait *@
+                @if (uye)
+                {
+                    <a asp-controller="Randevu" asp-action="Al" class="btn btn-primary btn-lg">Randevu al</a>
+                    <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-primary btn-lg">Hayvanlarım</a>
+                }
+                else if (!girisYapti)
+                {
+                    <a asp-controller="Randevu" asp-action="Al" class="btn btn-primary btn-lg">Randevu al</a>
+                    <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-primary btn-lg">Üye ol</a>
+                }
+                else if (User.IsInRole(Roller.Veteriner))
+                {
+                    <a asp-controller="RandevuYonetimi" asp-action="Index" class="btn btn-primary btn-lg">Randevu paneli</a>
+                }
+                else
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-primary btn-lg">Admin paneli</a>
+                }
+            </div>
+            <p class="text-muted mt-3 mb-0">Kliniğimizde @ViewBag.VeterinerSayisi veteriner hekim görev yapıyor.</p>
+        </div>
 
-<h3 class="mb-3">Hizmetlerimiz</h3>
-
-@if (Model.Count == 0)
-{
-    <div class="alert alert-info">Henüz hizmet eklenmemiş.</div>
-}
-
-<div class="row">
-    @foreach (var hizmet in Model)
-    {
-        <div class="col-md-4 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="bi bi-clipboard-pulse"></i> @hizmet.Ad</h5>
-                    <p class="card-text">
-                        Süre: @hizmet.SureDakika dk <br />
-                        Ücret: @hizmet.Ucret.ToString("N0") TL
-                    </p>
+        <div class="col-md-6">
+            @* ornek randevu karti: sitenin temasi (karne / randevu karti / muhur) *@
+            <div class="randevu-karti" aria-label="Örnek randevu kartı">
+                <div class="kocan">
+                    <span>Salı</span>
+                    <span class="gun-no">15</span>
+                    <span>Aralık</span>
                 </div>
+                <div class="icerik">
+                    <dl class="mb-0">
+                        <dt>Hasta</dt>
+                        <dd>Pamuk, kedi</dd>
+                        <dt>Hizmet</dt>
+                        <dd>Genel Muayene, 10:30</dd>
+                        <dt>Hekim</dt>
+                        <dd>Mehmet Okyay</dd>
+                    </dl>
+                </div>
+                <span class="damga damga-success">Onaylandı</span>
             </div>
         </div>
+    </div>
+</section>
+
+<section class="mt-2 mb-4">
+    <h2 class="mb-3">Hizmetler ve ücretler</h2>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">Henüz hizmet eklenmemiş.</div>
     }
-</div>
+    else
+    {
+        <div class="fiyat-panosu">
+            @foreach (var hizmet in Model)
+            {
+                <div class="fiyat-satiri">
+                    <span class="ad">@hizmet.Ad</span>
+                    <span class="noktalar" aria-hidden="true"></span>
+                    <span class="sure">@hizmet.SureDakika dk</span>
+                    <span class="ucret">@hizmet.Ucret.ToString("N0") TL</span>
+                </div>
+            }
+        </div>
+    }
+</section>

@@ -186,6 +186,110 @@ namespace VetKlinik.Controllers
             return View(model);
         }
 
+        // ---------------- ADMIN: DUZENLE / SIL ----------------
+
+        // GET: /RandevuYonetimi/Duzenle/5
+        [Authorize(Roles = Roller.Admin)]
+        public async Task<IActionResult> Duzenle(int id)
+        {
+            var randevu = await RandevuDetayliGetir(id);
+            if (randevu == null)
+            {
+                return NotFound();
+            }
+
+            var model = new RandevuDuzenleViewModel
+            {
+                RandevuId = randevu.Id,
+                VeterinerId = randevu.VeterinerId,
+                Tarih = randevu.Tarih.Date,
+                Saat = randevu.Tarih.TimeOfDay
+            };
+
+            DuzenleFormuHazirla(randevu);
+            return View(model);
+        }
+
+        // POST: /RandevuYonetimi/Duzenle/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = Roller.Admin)]
+        public async Task<IActionResult> Duzenle(int id, RandevuDuzenleViewModel model)
+        {
+            if (id != model.RandevuId)
+            {
+                return BadRequest();
+            }
+
+            if (ModelState.IsValid)
+            {
+                // kontroller serviste: randevu alirken kullanilan kurallarin aynisi
+                var sonuc = await _randevuServisi.RandevuGuncelle(id, model.VeterinerId, model.Tarih.Date + model.Saat);
+                if (sonuc.Basarili)
+                {
+                    TempData["Mesaj"] = sonuc.Mesaj;
+                    return RedirectToAction(nameof(Detay), new { id });
+                }
+
+                ModelState.AddModelError("", sonuc.Mesaj);
+            }
+
+            var randevu = await RandevuDetayliGetir(id);
+            if (randevu == null)
+            {
+                return NotFound();
+            }
+
+            DuzenleFormuHazirla(randevu);
+            return View(model);
+        }
+
+        // GET: /RandevuYonetimi/Sil/5
+        [Authorize(Roles = Roller.Admin)]
+        public async Task<IActionResult> Sil(int id)
+        {
+            var randevu = await RandevuDetayliGetir(id);
+            if (randevu == null)
+            {
+                return NotFound();
+            }
+
+            return View(randevu);
+        }
+
+        // POST: /RandevuYonetimi/Sil/5
+        [HttpPost, ActionName("Sil")]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = Roller.Admin)]
+        public async Task<IActionResult> SilOnay(int id)
+        {
+            var sonuc = await _randevuServisi.RandevuSil(id);
+            SonucuGoster(sonuc);
+            return RedirectToAction(nameof(Index));
+        }
+
+        private async Task<Randevu?> RandevuDetayliGetir(int id)
+        {
+            return await _db.Randevular
+                .Include(r => r.EvcilHayvan)
+                    .ThenInclude(e => e!.Sahip)
+                .Include(r => r.Hizmet)
+                .Include(r => r.Veteriner)
+                .FirstOrDefaultAsync(r => r.Id == id);
+        }
+
+        // sadece randevudaki hizmeti verebilen veterinerler listelenir
+        private void DuzenleFormuHazirla(Randevu randevu)
+        {
+            var veterinerler = _db.Veterinerler
+                .Where(v => v.Hizmetler.Any(h => h.Id == randevu.HizmetId))
+                .OrderBy(v => v.AdSoyad)
+                .ToList();
+
+            ViewBag.Veterinerler = new SelectList(veterinerler, "Id", "AdSoyad");
+            ViewBag.Randevu = randevu;
+        }
+
         private void SonucuGoster(RandevuSonucu sonuc)
         {
             if (sonuc.Basarili)
